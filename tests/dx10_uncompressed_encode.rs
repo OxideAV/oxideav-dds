@@ -66,6 +66,7 @@ fn roundtrip_float_formats() {
     );
     roundtrip_one(SurfaceFormat::R32Float, DxgiFormat::R32Float);
     roundtrip_one(SurfaceFormat::R32G32Float, DxgiFormat::R32G32Float);
+    roundtrip_one(SurfaceFormat::R32G32B32Float, DxgiFormat::R32G32B32Float);
     roundtrip_one(
         SurfaceFormat::R32G32B32A32Float,
         DxgiFormat::R32G32B32A32Float,

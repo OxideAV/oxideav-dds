@@ -169,7 +169,8 @@ fn packed_float_to_f32(bits: u32, mantissa_bits: u32) -> f32 {
 
 /// Decode a tightly-packed surface of one of the floating-point
 /// formats (`R16_FLOAT`, `R16G16_FLOAT`, `R16G16B16A16_FLOAT`,
-/// `R32_FLOAT`, `R32G32_FLOAT`, `R32G32B32A32_FLOAT`) into a flat,
+/// `R32_FLOAT`, `R32G32_FLOAT`, `R32G32B32_FLOAT`, `R32G32B32A32_FLOAT`)
+/// into a flat,
 /// interleaved `Vec<f32>` of `width × height × channel_count` samples.
 ///
 /// `data` must be at least `width × height × bytes_per_pixel` bytes.
@@ -192,6 +193,7 @@ pub fn decode_float_surface(
         SurfaceFormat::R16G16B16A16Float => (4, true),
         SurfaceFormat::R32Float => (1, false),
         SurfaceFormat::R32G32Float => (2, false),
+        SurfaceFormat::R32G32B32Float => (3, false),
         SurfaceFormat::R32G32B32A32Float => (4, false),
         _ => {
             return Err(DdsError::unsupported(format!(

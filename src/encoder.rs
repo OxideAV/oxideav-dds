@@ -493,6 +493,7 @@ fn uncompressed_dxgi_code(pix: SurfaceFormat) -> Option<u32> {
         R16G16B16A16Float => DxgiFormat::R16G16B16A16Float.to_u32(),
         R32Float => DxgiFormat::R32Float.to_u32(),
         R32G32Float => DxgiFormat::R32G32Float.to_u32(),
+        R32G32B32Float => DxgiFormat::R32G32B32Float.to_u32(),
         R32G32B32A32Float => DxgiFormat::R32G32B32A32Float.to_u32(),
         // Packed 4:4:4:4 with alpha in the low nibble (DX10-only).
         A4B4G4R4Unorm => DxgiFormat::A4B4G4R4Unorm.to_u32(),

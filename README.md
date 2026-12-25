@@ -122,6 +122,7 @@ layouts widen `half` / packed floats to `f32`):
 | BC1, BC2, BC3, BC7 (`_UNORM` / `_UNORM_SRGB`), ASTC LDR (14 footprints) | `Rgba` | block decode |
 | BC5 (unsigned) | `Rgba` | `[r, g, 0, 0xFF]` |
 | `R16_FLOAT`, `R32_FLOAT` | `GrayF32Le` | `half` → `f32` |
+| `R32G32B32_FLOAT` | `RgbF32Le` | byte copy |
 | `R11G11B10_FLOAT`, `R9G9B9E5_SHAREDEXP` | `RgbF32Le` | packed float → `f32` |
 | `R16G16B16A16_FLOAT`, `R32G32B32A32_FLOAT`; BC6H (UF16 / SF16) | `RgbaF32Le` | `half` → `f32`; block decode |
 | `R16G16_FLOAT`, `R32G32_FLOAT` | `RgbaF32Le` | `[r, g, 0.0, 1.0]` |
@@ -148,11 +149,11 @@ layout of the image:
 | `Bgra` | `A8R8G8B8` (`B8G8R8A8_UNORM`) | legacy |
 | `Rgba64Le` | `R16G16B16A16_UNORM` | DX10 |
 | `GrayF32Le` | `R32_FLOAT` | DX10 |
-| `RgbF32Le` (alpha 1.0 added), `RgbaF32Le` | `R32G32B32A32_FLOAT` | DX10 |
+| `RgbF32Le` | `R32G32B32_FLOAT` | DX10 |
+| `RgbaF32Le` | `R32G32B32A32_FLOAT` | DX10 |
 
 `decode(encode(img)) == img` for every native layout except `Rgb24`
-(stored as `R8G8B8`, read back as `Bgr24`) and `RgbF32Le` (read back as
-`RgbaF32Le`). With an explicit `surface_format` the image is converted:
+(stored as `R8G8B8`, read back as `Bgr24`). With an explicit `surface_format` the image is converted:
 every 8-bit colour layout and the BC1 / BC2 / BC3 / BC4 / BC5 / BC7 and
 ASTC block encoders take any image through `to_rgba8()`; the 16-bit
 layouts take `Gray16Le` / `Rgba64Le` exactly and 8-bit sources by

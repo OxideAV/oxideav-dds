@@ -159,6 +159,9 @@ pub enum SurfaceFormat {
     /// 64 bpp, on-disk `[R, G]` × `f32` (binary32)
     /// (`D3DFMT_G32R32F`, FourCC 115 / DXGI `R32G32_FLOAT`).
     R32G32Float,
+    /// 96 bpp, on-disk `[R, G, B]` × `f32` (binary32)
+    /// (DXGI `R32G32B32_FLOAT`, value 6; DX10 header only).
+    R32G32B32Float,
     /// 128 bpp, on-disk `[R, G, B, A]` × `f32` (binary32)
     /// (`D3DFMT_A32B32G32R32F`, FourCC 116 / DXGI `R32G32B32A32_FLOAT`).
     R32G32B32A32Float,
@@ -487,7 +490,7 @@ impl SurfaceFormat {
             | Self::R32G32Float
             | Self::R32G32Uint
             | Self::R32G32Sint => 64,
-            Self::R32G32B32Uint | Self::R32G32B32Sint => 96,
+            Self::R32G32B32Float | Self::R32G32B32Uint | Self::R32G32B32Sint => 96,
             Self::R32G32B32A32Float | Self::R32G32B32A32Uint | Self::R32G32B32A32Sint => 128,
             Self::Bc1 | Self::Bc4Unorm | Self::Bc4Snorm => 4,
             Self::Bc2
@@ -573,7 +576,7 @@ impl SurfaceFormat {
             | Self::R32G32Float
             | Self::R32G32Uint
             | Self::R32G32Sint => 8,
-            Self::R32G32B32Uint | Self::R32G32B32Sint => 12,
+            Self::R32G32B32Float | Self::R32G32B32Uint | Self::R32G32B32Sint => 12,
             Self::R32G32B32A32Float | Self::R32G32B32A32Uint | Self::R32G32B32A32Sint => 16,
             _ => return None,
         })
@@ -653,6 +656,7 @@ impl SurfaceFormat {
             Self::R16G16B16A16Float => "R16G16B16A16_FLOAT",
             Self::R32Float => "R32_FLOAT",
             Self::R32G32Float => "R32G32_FLOAT",
+            Self::R32G32B32Float => "R32G32B32_FLOAT",
             Self::R32G32B32A32Float => "R32G32B32A32_FLOAT",
             Self::R10G10B10A2Unorm => "R10G10B10A2_UNORM",
             Self::R10G10B10A2Uint => "R10G10B10A2_UINT",
@@ -721,12 +725,13 @@ impl SurfaceFormat {
         }
     }
 
-    /// Number of channels (1, 2, or 4) for the extended high-bit-depth /
+    /// Number of channels (1, 2, 3, or 4) for the extended high-bit-depth /
     /// floating-point uncompressed layouts; `None` for any other format.
     pub fn channel_count(self) -> Option<u32> {
         Some(match self {
             Self::R16Float | Self::R32Float => 1,
             Self::R16G16Float | Self::R32G32Float => 2,
+            Self::R32G32B32Float => 3,
             Self::R16G16B16A16Unorm
             | Self::R16G16B16A16Snorm
             | Self::R16G16B16A16Float
@@ -763,6 +768,7 @@ impl SurfaceFormat {
     /// | BC1, BC2, BC3, BC7 (`_UNORM` and `_UNORM_SRGB`), ASTC LDR | `Rgba` | block decode |
     /// | BC5 (unsigned) | `Rgba` | `[r, g, 0, 0xFF]` |
     /// | `R16_FLOAT`, `R32_FLOAT` | `GrayF32Le` | `half` → `f32` |
+    /// | `R32G32B32_FLOAT` | `RgbF32Le` | byte copy |
     /// | `R11G11B10_FLOAT`, `R9G9B9E5_SHAREDEXP` | `RgbF32Le` | packed float → `f32` |
     /// | `R16G16B16A16_FLOAT`, `R32G32B32A32_FLOAT`, BC6H (UF16 / SF16) | `RgbaF32Le` | `half` → `f32` |
     /// | `R16G16_FLOAT`, `R32G32_FLOAT` | `RgbaF32Le` | `[r, g, 0.0, 1.0]` |
@@ -806,7 +812,7 @@ impl SurfaceFormat {
             Self::R16Float | Self::R32Float | Self::R8Snorm | Self::R16Snorm | Self::Bc4Snorm => {
                 P::GrayF32Le
             }
-            Self::R11G11B10Float | Self::R9G9B9E5SharedExp => P::RgbF32Le,
+            Self::R32G32B32Float | Self::R11G11B10Float | Self::R9G9B9E5SharedExp => P::RgbF32Le,
             Self::R16G16Float
             | Self::R32G32Float
             | Self::R16G16B16A16Float
@@ -893,6 +899,7 @@ impl SurfaceFormat {
         Self::R16G16B16A16Float,
         Self::R32Float,
         Self::R32G32Float,
+        Self::R32G32B32Float,
         Self::R32G32B32A32Float,
         Self::R10G10B10A2Unorm,
         Self::R10G10B10A2Uint,

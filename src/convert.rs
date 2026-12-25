@@ -254,6 +254,7 @@ pub(crate) fn surface_to_image(file: &DdsFile, s: &DdsSurface) -> Result<DdsImag
         | S::R32Float
         | S::R16G16Float
         | S::R32G32Float
+        | S::R32G32B32Float
         | S::R16G16B16A16Float
         | S::R32G32B32A32Float => {
             let samples = crate::hdr::decode_float_surface(pix, w, h, data)?;
@@ -319,7 +320,7 @@ pub(crate) fn surface_to_image(file: &DdsFile, s: &DdsSurface) -> Result<DdsImag
 
 /// Lay `ch`-channel `f32` samples out as the contract float plane:
 /// 1 channel → `GrayF32Le`, 2 → `RgbaF32Le` with `[r, g, 0, 1]`,
-/// 4 → `RgbaF32Le`.
+/// 3 → `RgbF32Le`, 4 → `RgbaF32Le`.
 fn widen_channels(samples: &[f32], ch: usize, n: usize) -> Vec<u8> {
     match ch {
         1 => {
@@ -334,6 +335,12 @@ fn widen_channels(samples: &[f32], ch: usize, n: usize) -> Vec<u8> {
                 push_f32s(&mut v, &[p[0], p[1], 0.0, 1.0]);
             }
             v.resize(n * 16, 0);
+            v
+        }
+        3 => {
+            let mut v = Vec::with_capacity(n * 12);
+            push_f32s(&mut v, &samples[..(n * 3).min(samples.len())]);
+            v.resize(n * 12, 0);
             v
         }
         _ => {
@@ -359,7 +366,8 @@ pub(crate) fn natural_surface_format(f: P) -> S {
         P::Bgra => S::A8R8G8B8,
         P::Rgba64Le => S::R16G16B16A16Unorm,
         P::GrayF32Le => S::R32Float,
-        P::RgbF32Le | P::RgbaF32Le => S::R32G32B32A32Float,
+        P::RgbF32Le => S::R32G32B32Float,
+        P::RgbaF32Le => S::R32G32B32A32Float,
     }
 }
 
@@ -659,10 +667,11 @@ pub(crate) fn image_to_surface(img: &DdsImage, target: S) -> Result<Vec<u8>> {
             }
             v
         }
-        S::R32Float | S::R32G32Float | S::R32G32B32A32Float => {
+        S::R32Float | S::R32G32Float | S::R32G32B32Float | S::R32G32B32A32Float => {
             let ch = match target {
                 S::R32Float => 1,
                 S::R32G32Float => 2,
+                S::R32G32B32Float => 3,
                 _ => 4,
             };
             let mut v = Vec::with_capacity(n * 4 * ch);

@@ -407,6 +407,7 @@ fn pixel_format_from_dxgi(d: DxgiFormat) -> Option<SurfaceFormat> {
         DxgiFormat::R16G16B16A16Float => SurfaceFormat::R16G16B16A16Float,
         DxgiFormat::R32Float => SurfaceFormat::R32Float,
         DxgiFormat::R32G32Float => SurfaceFormat::R32G32Float,
+        DxgiFormat::R32G32B32Float => SurfaceFormat::R32G32B32Float,
         DxgiFormat::R32G32B32A32Float => SurfaceFormat::R32G32B32A32Float,
         // Packed 10:10:10:2 — one 32-bit word per pixel, R in the
         // least-significant 10 bits. The UINT variant (value 25) shares

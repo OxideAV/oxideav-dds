@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `SurfaceFormat::R32G32B32Float` (DXGI `R32G32B32_FLOAT`, 96 bpp):
+  parsed, decoded to `RgbF32Le` as a byte copy, and written through
+  `encode` / `encode_all` / the uncompressed DX10 writer. Files in this
+  layout were previously rejected as unsupported.
+
+### Fixed
+
+- `encode` no longer changes the layout of a three-channel float image:
+  `RgbF32Le` is now stored as `R32G32B32_FLOAT` instead of
+  `R32G32B32A32_FLOAT` with an added alpha, so an image decoded from
+  `R11G11B10_FLOAT` / `R9G9B9E5_SHAREDEXP` re-encodes and decodes back
+  equal (found by the `contract` fuzz target). Pass
+  `surface_format = R32G32B32A32_FLOAT` to keep the four-channel file.
+
 ## [0.0.8](https://github.com/OxideAV/oxideav-dds/compare/v0.0.7...v0.0.8) - 2026-11-07
 
 ### Other

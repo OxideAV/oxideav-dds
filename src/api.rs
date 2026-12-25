@@ -148,11 +148,13 @@ pub fn decode_from<R: Read>(mut r: R) -> Result<DdsImage> {
 /// | `Bgra` | `A8R8G8B8` (`B8G8R8A8_UNORM`) | legacy |
 /// | `Rgba64Le` | `R16G16B16A16_UNORM` | DX10 |
 /// | `GrayF32Le` | `R32_FLOAT` | DX10 |
-/// | `RgbF32Le` (alpha 1.0 added), `RgbaF32Le` | `R32G32B32A32_FLOAT` | DX10 |
+/// | `RgbF32Le` | `R32G32B32_FLOAT` | DX10 |
+/// | `RgbaF32Le` | `R32G32B32A32_FLOAT` | DX10 |
 ///
 /// `Rgb24` → `R8G8B8` is the only natural-layout conversion (a byte
-/// swizzle, exact); every other natural layout is a byte copy and
-/// round-trips through [`decode`] exactly. With an explicit
+/// swizzle, exact, read back as `Bgr24`); every other natural layout is
+/// a byte copy and round-trips through [`decode`] exactly, so whatever
+/// [`decode`] returns re-encodes to an equal image. With an explicit
 /// `surface_format` the image is converted as documented on
 /// [`EncodeOptions`] and [`SurfaceFormat::contract_format`], or the call
 /// fails with [`DdsError::Unsupported`]. `mip_levels` generates the
