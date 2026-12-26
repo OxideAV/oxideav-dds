@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.9](https://github.com/OxideAV/oxideav-dds/compare/v0.0.8...v0.0.9) - 2026-12-25
+
+### Other
+
+- Store RgbF32Le as R32G32B32_FLOAT so decoded images re-encode equal
+
 ### Added
 
 - `SurfaceFormat::R32G32B32Float` (DXGI `R32G32B32_FLOAT`, 96 bpp):
